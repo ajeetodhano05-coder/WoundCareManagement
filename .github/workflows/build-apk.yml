@@ -1,0 +1,51 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Extract project ZIP
+        run: |
+          mkdir project
+          unzip -q WoundCareManagement-Android-Project.zip -d project
+          echo "PROJECT_DIR=$(find project -name settings.gradle -printf '%h\n' | head -1)" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        working-directory: project
+        run: |
+          cd "$PROJECT_DIR"
+          npm install
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wound-Care-Management-APK
+          path: project/**/app/build/outputs/apk/debug/*.apk
