@@ -28,7 +28,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir project
-          unzip -q WoundCareManagement-Android-Project(1).zip -d project
+          unzip -q WoundCareManagement-Android-Project.zip -d project
           echo "PROJECT_DIR=$(find project -name settings.gradle -printf '%h\n' | head -1)" >> $GITHUB_ENV
 
       - name: Install dependencies
